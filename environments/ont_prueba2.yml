@@ -1,0 +1,12 @@
+name: ont_prueba2
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - chopper
+  - nanostat
+  - raven-assembler
+  - minimap2
+  - racon
+  - concoct
