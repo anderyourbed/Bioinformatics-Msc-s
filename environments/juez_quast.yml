@@ -1,0 +1,7 @@
+name: juez_quast
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - quast
