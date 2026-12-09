@@ -1,0 +1,14 @@
+# Local execution outputs
+.nextflow/
+.nextflow.log*
+work/
+results-nextflow/
+demo-results/
+r-demo-results/
+BENCHMARKS/
+.venv/
+__pycache__/
+.pytest_cache/
+.Rhistory
+.RData
+*.sif
