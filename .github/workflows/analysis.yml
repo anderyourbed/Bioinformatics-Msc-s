@@ -1,0 +1,27 @@
+name: Python analysis
+on:
+  push:
+    branches: [portfolio-v2]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r analysis/requirements.txt
+      - run: python -m pytest -q tests/test_analysis.py
+      - run: |
+          python analysis/analyze.py --assembly analysis/demo/assembly.fasta --checkm2 analysis/demo/quality_report.tsv --outdir demo-results --synthetic
+          test -s demo-results/report.md
+          test -s demo-results/assembly_metrics.tsv
+          test -s demo-results/mag_quality.tsv
+          test -s demo-results/selected_mags.tsv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-analysis-report
+          path: demo-results/
