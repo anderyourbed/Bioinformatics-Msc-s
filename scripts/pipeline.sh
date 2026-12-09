@@ -90,7 +90,7 @@ checkm2 predict --threads "$THREADS" --input "$OUT_DIR/04_binning/dastool_DASToo
 # Se toma el mejor MAG generado por DAS_Tool (ejemplo: bin.3.fa, requiere automatización para seleccionarlo dinámicamente)
 # Annotate all consensus MAGs; CheckM2 results are reported separately.
 echo "[FASE 6] Iniciando asignación taxonómica (GTDB-Tk)..."
-conda activate ont_prueba1
+conda activate gtdbtk_env
 gtdbtk classify_wf --genome_dir "$OUT_DIR/04_binning/dastool_DASTool_bins/" --out_dir "$OUT_DIR/06_annotation/gtdbtk/" --extension fa --cpus "$THREADS"
 
 echo "[FASE 6] Iniciando asignación taxonómica (Kraken2) y anotación funcional (Bakta)..."
