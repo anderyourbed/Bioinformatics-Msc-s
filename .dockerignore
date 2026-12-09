@@ -1,0 +1,5 @@
+**
+!environments/
+!environments/*.yml
+!containers/
+!containers/Dockerfile
