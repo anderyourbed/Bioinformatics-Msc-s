@@ -27,6 +27,36 @@ Use a new output directory for a new analysis. To resume an interrupted run, ret
 
 Run `bash tests/test_nextflow.sh` to exercise workflow wiring with stub outputs and dummy databases. This does not execute the biological tools or validate scientific results. The Nextflow implementation is experimental until tested with real data and resolved Conda environments. The benchmarking script has not been migrated.
 
+## Container execution (experimental)
+
+The Docker and Apptainer profiles use five images shared by the ten Nextflow processes. Images are built from the same unpinned Conda manifests; they are not yet published or validated as a complete set. The Miniforge base tag is a development choice, not a historical thesis dependency.
+
+### Docker
+
+Install Docker and ensure your account can run it. From the repository root:
+
+```bash
+bash scripts/build_images.sh
+```
+
+Repeat the Nextflow command above with `-profile docker` instead of `-profile conda`. Do not combine runtime profiles. The default local image names are biocareer/metagenomics-ENV:dev. Override IMAGE_PREFIX and IMAGE_TAG during builds and pass matching --image_prefix and --image_tag at runtime.
+
+### Apptainer
+
+On a Docker-capable build host, tag and push the five images to a registry you control (authentication and publication are your responsibility). No registry images are supplied by this repository. On an Apptainer host, set IMAGE_PREFIX and IMAGE_TAG to those published images and run:
+
+```bash
+bash scripts/build_sif.sh /absolute/path/sif
+```
+
+Repeat the Nextflow command with `-profile apptainer --sif_dir /absolute/path/sif`. Alternatively, omit --sif_dir and supply the published image prefix and tag to let Nextflow retrieve images. Ensure the work directory, input reads and database paths are accessible inside containers; site-specific bind settings may be necessary. No SLURM executor is configured yet.
+
+### Container validation
+
+`python3 tests/test_container_config.py` checks the mapping between processes and environment manifests. The Container configuration CI workflow also parses both Nextflow profiles. Its optional manually dispatched Docker smoke job builds one image and checks selected executables. It does not test all five images or run Apptainer. Manual dispatch may require the workflow to exist on the default branch; until then the documented local build is the alternative.
+
+Reference databases are deliberately excluded from image builds. Record image digests, exact package versions and database checksums after successful validation. Mutable development tags and unpinned dependencies do not guarantee exact reproducibility.
+
 ## Running the workflows
 
 Development version: not yet validated end-to-end. Use a fresh working directory and a new output path (existing output paths are rejected) and authorized or public FASTQ data. Bash, Conda and locally installed reference databases are required.
@@ -96,4 +126,4 @@ The workflow derives from MSc thesis research on anaerobic bioreactor metagenomi
 
 ## Roadmap
 
-Pin dependencies and databases, validate commands on public data, add automated quality filtering, record runtime and memory, expand integration tests and migrate to Nextflow. Licensing is pending confirmation of research software ownership.
+Pin dependencies and databases, validate commands on public data, add automated quality filtering, record runtime and memory, expand integration tests and validate Nextflow and container execution. Licensing is pending confirmation of research software ownership.
