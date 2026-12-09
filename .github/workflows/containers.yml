@@ -1,0 +1,32 @@
+name: Container configuration
+on:
+  push:
+    branches: [portfolio-v2]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: nf-core/setup-nextflow@v2
+        with:
+          version: '24.10.4'
+      - run: |
+          bash -n scripts/build_images.sh scripts/build_sif.sh
+          python3 tests/test_container_config.py
+          nextflow config -profile docker
+          nextflow config -profile apptainer
+  docker-smoke:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --build-arg ENV_NAME=ont_prueba1 -f containers/Dockerfile -t metagenomics-smoke .
+      - run: docker run --rm metagenomics-smoke bash -c 'command -v filtlong && command -v metabat2 && command -v DAS_Tool && samtools --version'
