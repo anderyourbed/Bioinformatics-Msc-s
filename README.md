@@ -115,6 +115,24 @@ This exports explicit platform-specific package specifications. Recreate a teste
 
 Run `python3 tests/test_environments.py` to check manifest structure and package coverage for the known workflow commands. CI runs this alongside the CLI tests. These static checks do not install or execute bioinformatics packages.
 
+## Python analysis
+
+The independent [analysis CLI](analysis/analyze.py) calculates contig count, total length, largest contig, mean, median, N50 and L50 from an uncompressed DNA FASTA. It reads a CheckM2 TSV containing Name, Completeness and Contamination. It ranks MAGs by completeness minus five times contamination (a descriptive heuristic) and screens them using configurable thresholds (default completeness >=90%, contamination <5%). This is not MIMAG high-quality certification, which requires additional evidence.
+
+Use Python 3.11 in a fresh virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r analysis/requirements.txt
+python analysis/analyze.py --assembly analysis/demo/assembly.fasta --checkm2 analysis/demo/quality_report.tsv --outdir demo-results --synthetic
+python -m pytest -q tests/test_analysis.py
+```
+
+The demo is entirely synthetic. Expected N50 is 1000 bp, L50 is 1, total length is 2000 bp, and two of five artificial MAG rows pass the default screen. Outputs are assembly_metrics.tsv, mag_quality.tsv, selected_mags.tsv and report.md. The CI workflow uploads these as a synthetic-analysis-report artifact.
+
+For real data, substitute results-nextflow/polish/polished.fasta and results-nextflow/quality/quality/quality_report.tsv and omit --synthetic. Use a new output directory. The CLI is a separate postprocessing step; it does not modify the workflow or remove MAG files. No biological validation is implied by synthetic tests. The direct Python dependencies are pinned, but transitive dependencies are not locked.
+
 ## Research and limitations
 
 The workflow derives from MSc thesis research on anaerobic bioreactor metagenomics. Benchmark conclusions are dataset-specific. N50 alone does not establish assembly accuracy; BUSCO lineage choice and MAG quality thresholds require review. No raw research data or unverified result files are included.
