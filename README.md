@@ -2,6 +2,24 @@
 
 Research software portfolio by Anderson Sobrino, MSc Bioinformatics, Leipzig, Germany.
 
+[![Bash](https://github.com/anderyourbed/Bioinformatics-Msc-s/actions/workflows/validate.yml/badge.svg?branch=portfolio-v2)](https://github.com/anderyourbed/Bioinformatics-Msc-s/actions/workflows/validate.yml?query=branch%3Aportfolio-v2)
+[![Nextflow](https://github.com/anderyourbed/Bioinformatics-Msc-s/actions/workflows/nextflow.yml/badge.svg?branch=portfolio-v2)](https://github.com/anderyourbed/Bioinformatics-Msc-s/actions/workflows/nextflow.yml?query=branch%3Aportfolio-v2)
+[![Containers](https://github.com/anderyourbed/Bioinformatics-Msc-s/actions/workflows/containers.yml/badge.svg?branch=portfolio-v2)](https://github.com/anderyourbed/Bioinformatics-Msc-s/actions/workflows/containers.yml?query=branch%3Aportfolio-v2)
+[![Python](https://github.com/anderyourbed/Bioinformatics-Msc-s/actions/workflows/analysis.yml/badge.svg?branch=portfolio-v2)](https://github.com/anderyourbed/Bioinformatics-Msc-s/actions/workflows/analysis.yml?query=branch%3Aportfolio-v2)
+[![R](https://github.com/anderyourbed/Bioinformatics-Msc-s/actions/workflows/r-analysis.yml/badge.svg?branch=portfolio-v2)](https://github.com/anderyourbed/Bioinformatics-Msc-s/actions/workflows/r-analysis.yml?query=branch%3Aportfolio-v2)
+
+**Development release candidate — not validated for production.**
+
+A single-sample long-read metagenomics workflow derived from MSc research, with independent Python and R reporting. Portfolio extensions were developed with AI assistance; original thesis branches are preserved.
+
+### Quick start: synthetic analysis
+
+Clone the development branch and run the [demonstration guide](docs/demo.md). No sequencing databases are needed for this example. Expected N50: 1,000 bp; L50: 1; two of five synthetic MAG rows pass screening.
+
+### Validation and release
+
+See the [technical and scientific audit](docs/audit.md) and [release candidate notes](CHANGELOG.md). Badges reflect CI checks, not biological validation. No software license has been granted pending ownership review.
+
 ## Projects
 
 - [ONT metagenomics pipeline](scripts/pipeline.sh): read filtering, Raven assembly, Racon polishing, consensus binning, CheckM2 quality assessment and taxonomic/functional annotation.
