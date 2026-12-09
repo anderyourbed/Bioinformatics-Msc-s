@@ -1,0 +1,20 @@
+name: Nextflow stub integration
+on:
+  push:
+    branches: [portfolio-v2]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  stub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: nf-core/setup-nextflow@v2
+        with:
+          version: '24.10.4'
+      - run: bash tests/test_nextflow.sh
