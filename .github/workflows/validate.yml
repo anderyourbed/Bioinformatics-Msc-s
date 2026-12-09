@@ -12,3 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Syntax and CLI regression tests
         run: bash tests/test_cli.sh
+      - name: Environment manifest coverage
+        run: |
+          bash -n scripts/install_envs.sh
+          bash -n scripts/export_envs.sh
+          python3 tests/test_environments.py
