@@ -19,14 +19,21 @@ jobs:
         with:
           version: '24.10.4'
       - run: |
-          bash -n scripts/build_images.sh scripts/build_sif.sh
+          bash -n scripts/build_images.sh
+          bash -n scripts/build_sif.sh
           python3 tests/test_container_config.py
           nextflow config -profile docker
           nextflow config -profile apptainer
   docker-smoke:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[validate-containers]'))
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - run: docker build --build-arg ENV_NAME=ont_prueba1 -f containers/Dockerfile -t metagenomics-smoke .
       - run: docker run --rm metagenomics-smoke bash -c 'command -v filtlong && command -v metabat2 && command -v DAS_Tool && samtools --version'
+      - run: docker run --rm metagenomics-smoke conda list -n ont_prueba1 --explicit > container-packages.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: container-package-specification
+          path: container-packages.txt
