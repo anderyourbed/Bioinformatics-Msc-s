@@ -133,6 +133,10 @@ The demo is entirely synthetic. Expected N50 is 1000 bp, L50 is 1, total length 
 
 For real data, substitute results-nextflow/polish/polished.fasta and results-nextflow/quality/quality/quality_report.tsv and omit --synthetic. Use a new output directory. The CLI is a separate postprocessing step; it does not modify the workflow or remove MAG files. No biological validation is implied by synthetic tests. The direct Python dependencies are pinned, but transitive dependencies are not locked.
 
+## R scientific visualization
+
+The [R module](analysis/R/README.md) uses tidyverse and ggplot2 to independently calculate assembly statistics, screen MAGs, generate four figures and produce a Markdown report with session information. It reuses the synthetic Python fixtures. Run `Rscript analysis/R/visualize.R analysis/demo/assembly.fasta analysis/demo/quality_report.tsv r-demo-results --synthetic` after installing the documented dependencies. GitHub Actions runs testthat checks and uploads the demonstration report. No inferential or biological claims are made from synthetic data.
+
 ## Research and limitations
 
 The workflow derives from MSc thesis research on anaerobic bioreactor metagenomics. Benchmark conclusions are dataset-specific. N50 alone does not establish assembly accuracy; BUSCO lineage choice and MAG quality thresholds require review. No raw research data or unverified result files are included.
