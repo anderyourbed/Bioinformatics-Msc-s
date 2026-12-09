@@ -7,6 +7,26 @@ Research software portfolio by Anderson Sobrino, MSc Bioinformatics, Leipzig, Ge
 - [ONT metagenomics pipeline](scripts/pipeline.sh): read filtering, Raven assembly, Racon polishing, consensus binning, CheckM2 quality assessment and taxonomic/functional annotation.
 - [Comparative benchmarking](scripts/benchmark.sh): Filtlong vs Chopper, Flye vs Raven, polishing iterations, binning and annotation alternatives.
 
+## Nextflow DSL2 (development implementation)
+
+The single-sample metagenomics pipeline is also available as [main.nf](main.nf), with ten independent processes under [modules/](modules/). The original Bash scripts remain unchanged. MetaBAT2 and CONCOCT can run independently after coverage calculation; consensus bins feed quality assessment, taxonomy and annotation. All consensus bins are annotated, not just high-quality bins.
+
+Install Java 17 and Nextflow 24.10.4 (the CI target), plus Conda. Use compatible reference databases and Linux x86-64. Nextflow creates its own environments from the existing YAML manifests.
+
+```bash
+nextflow run main.nf -profile conda \
+  --reads /path/reads.fastq.gz \
+  --checkm_db /path/checkm2.dmnd \
+  --gtdb_db /path/gtdb \
+  --kraken_db /path/kraken2 \
+  --bakta_db /path/bakta \
+  --threads 8 --outdir results-nextflow
+```
+
+Use a new output directory for a new analysis. To resume an interrupted run, retain the work directory and .nextflow cache and repeat the command with -resume. CPU allocation is configurable; memory and HPC profiles are not yet tuned. Database paths are staged as task inputs. Reference database releases and package versions still need to be locked.
+
+Run `bash tests/test_nextflow.sh` to exercise workflow wiring with stub outputs and dummy databases. This does not execute the biological tools or validate scientific results. The Nextflow implementation is experimental until tested with real data and resolved Conda environments. The benchmarking script has not been migrated.
+
 ## Running the workflows
 
 Development version: not yet validated end-to-end. Use a fresh working directory and a new output path (existing output paths are rejected) and authorized or public FASTQ data. Bash, Conda and locally installed reference databases are required.
