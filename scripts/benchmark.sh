@@ -74,6 +74,7 @@ racon -t "$THREADS" BENCHMARKS/Fase1_Filtrado/resultados/filtlong_clean.fastq BE
 
 # Evaluación del impacto con BUSCO
 echo "[EVALUACIÓN 3] Ejecutando BUSCO para cuantificar la integridad de los marcos de lectura..."
+conda activate busco_env
 busco -i BENCHMARKS/Fase2_Ensamblaje/resultados/raven_assembly.fasta -l bacteria_odb10 -o busco_crudo -m genome -c "$THREADS" --out_path BENCHMARKS/Fase3_Pulido/evaluacion/
 busco -i BENCHMARKS/Fase3_Pulido/resultados/raven_racon1.fasta -l bacteria_odb10 -o busco_racon1x -m genome -c "$THREADS" --out_path BENCHMARKS/Fase3_Pulido/evaluacion/
 busco -i BENCHMARKS/Fase3_Pulido/resultados/raven_racon2.fasta -l bacteria_odb10 -o busco_racon2x -m genome -c "$THREADS" --out_path BENCHMARKS/Fase3_Pulido/evaluacion/
@@ -137,11 +138,12 @@ for mag in BENCHMARKS/Fase4_Binning/dastool_DASTool_bins/*.fa; do
     # 2. Función (Bakta vs Prokka)
     echo ">> Anotando funcionalmente $mag_name ..."
     bakta --db "$BAKTA_DB" --threads "$THREADS" --skip-sorf --output "BENCHMARKS/Fase5_Anotacion/bakta/${mag_name}" --prefix "$mag_name" --force "$mag"
+    conda activate prokka_env
     prokka --outdir "BENCHMARKS/Fase5_Anotacion/prokka/${mag_name}" --prefix "$mag_name" --cpus "$THREADS" --force "$mag"
 done
 
 # Ejecución batch de GTDB-Tk
-conda activate ont_prueba1
+conda activate gtdbtk_env
 gtdbtk classify_wf --genome_dir BENCHMARKS/Fase4_Binning/dastool_DASTool_bins/ --out_dir BENCHMARKS/Fase5_Anotacion/gtdbtk/ --extension fa --cpus "$THREADS"
 
 echo "[COMPLETADO] Todas las pruebas empíricas han concluido. Revise los subdirectorios de evaluación para consultar las métricas completas."
