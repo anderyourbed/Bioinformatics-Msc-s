@@ -26,9 +26,44 @@ Run `bash tests/test_cli.sh` from the repository root. Tests check Bash syntax a
 
 These checks do not establish scientific correctness or compatibility with particular tool versions. The full workflow still requires validation on public sequencing data and real databases.
 
-## Dependencies
+## Installation (Linux x86-64)
 
-Existing Conda environments: ont_prueba1, ont_prueba2, juez_quast, juez_checkm2, anotacion_env. Tools include Filtlong, Chopper, NanoStat, Raven, Flye, MetaQUAST, minimap2, Racon, BUSCO, SAMtools, MetaBAT2, CONCOCT, DAS Tool, CheckM2, GTDB-Tk, Kraken2, Bakta and Prokka. Exact versions and database releases remain to be documented; this is not yet a reproducible installation recipe.
+Install Miniforge or Conda, then clone the development branch:
+
+```bash
+git clone --branch portfolio-v2 https://github.com/anderyourbed/Bioinformatics-Msc-s.git
+cd Bioinformatics-Msc-s
+bash scripts/install_envs.sh
+```
+
+The eight [environment manifests](environments/) use conda-forge and Bioconda with strict channel priority. Use a fresh Conda installation or remove conflicting environment names only after backing them up. These are unpinned dependency specifications, not verified historical thesis environments or lockfiles. Package resolution and command compatibility must still be tested.
+
+| Environment | Purpose |
+| --- | --- |
+| ont_prueba1 | Filtlong, NanoStat, Flye, minimap2, SAMtools, MetaBAT2, DAS Tool |
+| ont_prueba2 | Chopper, NanoStat, Raven, minimap2, Racon, CONCOCT |
+| juez_quast | MetaQUAST |
+| juez_checkm2 | CheckM2 |
+| anotacion_env | Kraken2, Bakta |
+| busco_env | BUSCO |
+| gtdbtk_env | GTDB-Tk |
+| prokka_env | Prokka |
+
+### Reference databases
+
+Install compatible Kraken2 and Bakta databases and set KRAKEN2_DB and BAKTA_DB as shown above. Configure GTDBTK_DATA_PATH to the matching GTDB-Tk reference release. Install the CheckM2 database using the installed version's database command and configure its documented location. BUSCO requires the bacteria_odb10 lineage used in the original benchmark; verify availability and record the release. Prokka may require database setup depending on the package. Consult each tool's official documentation for version-specific setup. Record database releases and checksums separately; Conda does not lock reference databases.
+
+### Freeze a successfully tested installation
+
+```bash
+bash scripts/export_envs.sh locks
+```
+
+This exports explicit platform-specific package specifications. Recreate a tested environment with `conda create --name ENV_NAME --file locks/ENV_NAME.explicit.txt`. Review exported URLs for credentials before sharing. No lockfiles are claimed until installation and testing succeed.
+
+### Environment checks
+
+Run `python3 tests/test_environments.py` to check manifest structure and package coverage for the known workflow commands. CI runs this alongside the CLI tests. These static checks do not install or execute bioinformatics packages.
 
 ## Research and limitations
 
