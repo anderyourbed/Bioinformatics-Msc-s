@@ -17,3 +17,9 @@ Static review of workflow orchestration, selected scientific modules, container 
 | Ownership | Original thesis code and AI-assisted extensions | Confirm rights before licensing or release |
 
 Do not publish research data without authorization. Record dataset accession, database releases, checksums, parameters, runtime and memory. No production readiness claim is justified.
+
+## Final validation attempt
+
+The Docker smoke job is now opt-in via a push commit containing [validate-containers], allowing testing before merging to the default branch. It builds the ont_prueba1 image, checks selected executables and exports the installed package specification if successful. This is not a lock for the other seven environments. The Nextflow test now checks rejection of zero threads. Both build scripts are syntax-checked separately.
+
+Compatibility gates: verify CONCOCT output suffixes and DAS Tool input mappings; check GTDB-Tk ANI screening options against the installed release; verify CheckM2 database compatibility and Bakta flags. Do not change scientific parameters solely to make stub tests pass. No real sequencing dataset or reference database has been installed in this review.
