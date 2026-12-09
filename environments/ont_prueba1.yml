@@ -1,0 +1,13 @@
+name: ont_prueba1
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - filtlong
+  - nanostat
+  - flye
+  - minimap2
+  - samtools
+  - metabat2
+  - das_tool
