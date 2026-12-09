@@ -4,7 +4,6 @@ trap 'echo "ERROR at line $LINENO" >&2' ERR
 # ==============================================================================
 # SCRIPT DE BENCHMARKING PARA METAGENÓMICA ONT
 # Descripción: Ejecución paralela y evaluación de herramientas alternativas.
-# Usage: bash benchmark.sh INPUT_FASTQ THREADS
 # ==============================================================================
 
 # Usage: bash benchmark.sh INPUT_FASTQ THREADS
@@ -12,11 +11,12 @@ trap 'echo "ERROR at line $LINENO" >&2' ERR
 if [[ $# -ne 2 ]]; then echo "Invalid argument count; see README" >&2; exit 2; fi
 INPUT_FASTQ="$1"
 THREADS="$2"
-[[ -r "$INPUT_FASTQ" && -s "$INPUT_FASTQ" ]] || { echo "Unreadable or empty input" >&2; exit 2; }
+[[ -f "$INPUT_FASTQ" && -r "$INPUT_FASTQ" && -s "$INPUT_FASTQ" ]] || { echo "Unreadable or empty input" >&2; exit 2; }
 [[ "$THREADS" =~ ^[1-9][0-9]*$ ]] || { echo "Threads must be positive" >&2; exit 2; }
 : "${KRAKEN2_DB:?Set KRAKEN2_DB}"
 : "${BAKTA_DB:?Set BAKTA_DB}"
 [[ -d "$KRAKEN2_DB" && -d "$BAKTA_DB" ]] || { echo "Database directory missing" >&2; exit 2; }
+[[ ! -e BENCHMARKS && ! -L BENCHMARKS ]] || { echo "Output path already exists" >&2; exit 2; }
 command -v conda >/dev/null || { echo "Conda is required" >&2; exit 2; }
 # Activación del entorno base para Conda
 source "$(conda info --base)/etc/profile.d/conda.sh"
@@ -109,6 +109,7 @@ DAS_Tool -i BENCHMARKS/Fase4_Binning/metabat2.tsv,BENCHMARKS/Fase4_Binning/conco
 # Evaluación de MAGs
 echo "[EVALUACIÓN 4] Ejecutando CheckM2 para control de calidad genómica..."
 conda activate juez_checkm2
+compgen -G "BENCHMARKS/Fase4_Binning/dastool_DASTool_bins/*.fa" >/dev/null || { echo "No consensus MAGs found" >&2; exit 1; }
 checkm2 predict --threads "$THREADS" --input BENCHMARKS/Fase4_Binning/metabat2/ -x fa --output-dir BENCHMARKS/Fase4_Binning/evaluacion/checkm2_metabat
 checkm2 predict --threads "$THREADS" --input BENCHMARKS/Fase4_Binning/concoct_bins/ -x fa --output-dir BENCHMARKS/Fase4_Binning/evaluacion/checkm2_concoct
 checkm2 predict --threads "$THREADS" --input BENCHMARKS/Fase4_Binning/dastool_DASTool_bins/ -x fa --output-dir BENCHMARKS/Fase4_Binning/evaluacion/checkm2_dastool
@@ -131,12 +132,12 @@ for mag in BENCHMARKS/Fase4_Binning/dastool_DASTool_bins/*.fa; do
     # Nota: GTDB-Tk procesa un directorio completo, se ejecutará fuera del bucle para mayor eficiencia.
     
     conda activate anotacion_env
-    kraken2 --db "$KRAKEN2_DB" --threads "$THREADS" --use-names --report BENCHMARKS/Fase5_Anotacion/kraken2/reporte_${mag_name}.txt "$mag" > BENCHMARKS/Fase5_Anotacion/kraken2/salida_${mag_name}.kraken
+    kraken2 --db "$KRAKEN2_DB" --threads "$THREADS" --use-names --report "BENCHMARKS/Fase5_Anotacion/kraken2/reporte_${mag_name}.txt" "$mag" > "BENCHMARKS/Fase5_Anotacion/kraken2/salida_${mag_name}.kraken"
     
     # 2. Función (Bakta vs Prokka)
     echo ">> Anotando funcionalmente $mag_name ..."
-    bakta --db "$BAKTA_DB" --threads "$THREADS" --skip-sorf --output BENCHMARKS/Fase5_Anotacion/bakta/${mag_name} --prefix ${mag_name} --force "$mag"
-    prokka --outdir BENCHMARKS/Fase5_Anotacion/prokka/${mag_name} --prefix ${mag_name} --cpus "$THREADS" --force "$mag"
+    bakta --db "$BAKTA_DB" --threads "$THREADS" --skip-sorf --output "BENCHMARKS/Fase5_Anotacion/bakta/${mag_name}" --prefix "$mag_name" --force "$mag"
+    prokka --outdir "BENCHMARKS/Fase5_Anotacion/prokka/${mag_name}" --prefix "$mag_name" --cpus "$THREADS" --force "$mag"
 done
 
 # Ejecución batch de GTDB-Tk
