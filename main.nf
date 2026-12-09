@@ -10,6 +10,7 @@ include { QUALITY } from './modules/quality'
 include { TAXONOMY } from './modules/taxonomy'
 include { ANNOTATE } from './modules/annotation'
 workflow {
+    if (!(params.threads.toString() ==~ /[1-9][0-9]*/)) error 'Threads must be a positive integer'
     for (key in ['reads','checkm_db','gtdb_db','kraken_db','bakta_db']) {
         if (!params[key]) error "Missing --${key}"
     }
