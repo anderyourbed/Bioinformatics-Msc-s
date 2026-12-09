@@ -9,7 +9,7 @@ Research software portfolio by Anderson Sobrino, MSc Bioinformatics, Leipzig, Ge
 
 ## Running the workflows
 
-Development version: not yet validated end-to-end. Use a fresh working directory and authorized or public FASTQ data. Bash, Conda and locally installed reference databases are required.
+Development version: not yet validated end-to-end. Use a fresh working directory and a new output path (existing output paths are rejected) and authorized or public FASTQ data. Bash, Conda and locally installed reference databases are required.
 
 ```bash
 export KRAKEN2_DB=/path/to/kraken2
@@ -19,6 +19,12 @@ bash scripts/benchmark.sh reads.fastq.gz 16
 ```
 
 The benchmark writes to BENCHMARKS in the current directory. The pipeline annotates all consensus MAGs; review CheckM2 results before interpreting them.
+
+## Automated validation
+
+Run `bash tests/test_cli.sh` from the repository root. Tests check Bash syntax and rejection of missing arguments, missing input, invalid thread counts, missing database configuration and existing output directories. They use synthetic input and do not require bioinformatics tools. GitHub Actions runs these checks on pushes to portfolio-v2 and pull requests.
+
+These checks do not establish scientific correctness or compatibility with particular tool versions. The full workflow still requires validation on public sequencing data and real databases.
 
 ## Dependencies
 
@@ -35,4 +41,4 @@ The workflow derives from MSc thesis research on anaerobic bioreactor metagenomi
 
 ## Roadmap
 
-Pin dependencies and databases, validate commands on public data, add automated quality filtering, record runtime and memory, add tests and migrate to Nextflow. Licensing is pending confirmation of research software ownership.
+Pin dependencies and databases, validate commands on public data, add automated quality filtering, record runtime and memory, expand integration tests and migrate to Nextflow. Licensing is pending confirmation of research software ownership.
