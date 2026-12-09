@@ -1,0 +1,7 @@
+name: juez_checkm2
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - checkm2
