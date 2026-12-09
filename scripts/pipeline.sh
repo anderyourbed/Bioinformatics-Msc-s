@@ -4,7 +4,6 @@ trap 'echo "ERROR at line $LINENO" >&2' ERR
 # ==============================================================================
 # SCRIPT ÓPTIMO DE METAGENÓMICA (ONT LONG-READS)
 # Descripción: Flujo automatizado de filtrado, ensamblaje, pulido, binning y anotación.
-# Usage: bash pipeline.sh INPUT_FASTQ OUTPUT_DIR THREADS
 # ==============================================================================
 
 # Usage: bash pipeline.sh INPUT_FASTQ OUTPUT_DIR THREADS
@@ -13,11 +12,12 @@ if [[ $# -ne 3 ]]; then echo "Invalid argument count; see README" >&2; exit 2; f
 INPUT_FASTQ="$1"
 OUT_DIR="$2"
 THREADS="$3"
-[[ -r "$INPUT_FASTQ" && -s "$INPUT_FASTQ" ]] || { echo "Unreadable or empty input" >&2; exit 2; }
+[[ -f "$INPUT_FASTQ" && -r "$INPUT_FASTQ" && -s "$INPUT_FASTQ" ]] || { echo "Unreadable or empty input" >&2; exit 2; }
 [[ "$THREADS" =~ ^[1-9][0-9]*$ ]] || { echo "Threads must be positive" >&2; exit 2; }
 : "${KRAKEN2_DB:?Set KRAKEN2_DB}"
 : "${BAKTA_DB:?Set BAKTA_DB}"
 [[ -d "$KRAKEN2_DB" && -d "$BAKTA_DB" ]] || { echo "Database directory missing" >&2; exit 2; }
+[[ ! -e "$OUT_DIR" && ! -L "$OUT_DIR" ]] || { echo "Output path already exists" >&2; exit 2; }
 command -v conda >/dev/null || { echo "Conda is required" >&2; exit 2; }
 # Habilitar activación de entornos conda dentro del script
 source "$(conda info --base)/etc/profile.d/conda.sh"
@@ -63,7 +63,7 @@ metabat2 -i "$OUT_DIR/03_polishing/assembly_polished.fasta" -a "$OUT_DIR/04_binn
 
 echo "[FASE 4] Ejecutando CONCOCT..."
 conda activate ont_prueba2
-mkdir -p "$OUT_DIR/04_binning/concoct"
+mkdir -p "$OUT_DIR/04_binning/concoct/bins"
 cut_up_fasta.py "$OUT_DIR/03_polishing/assembly_polished.fasta" -c 10000 -o 0 --merge_last -b "$OUT_DIR/04_binning/concoct/contigs_10k.bed" > "$OUT_DIR/04_binning/concoct/contigs_10k.fa"
 concoct_coverage_table.py "$OUT_DIR/04_binning/concoct/contigs_10k.bed" "$OUT_DIR/04_binning/cobertura.bam" > "$OUT_DIR/04_binning/concoct/coverage_table.tsv"
 concoct --composition_file "$OUT_DIR/04_binning/concoct/contigs_10k.fa" --coverage_file "$OUT_DIR/04_binning/concoct/coverage_table.tsv" -b "$OUT_DIR/04_binning/concoct/" -t "$THREADS"
@@ -81,6 +81,7 @@ DAS_Tool -i "$OUT_DIR/04_binning/metabat2.tsv,$OUT_DIR/04_binning/concoct.tsv" -
 # ------------------------------------------------------------------------------
 echo "[FASE 5] Evaluando la completitud y contaminación de los MAGs consenso..."
 conda activate juez_checkm2
+compgen -G "$OUT_DIR/04_binning/dastool_DASTool_bins/*.fa" >/dev/null || { echo "No consensus MAGs found" >&2; exit 1; }
 checkm2 predict --threads "$THREADS" --input "$OUT_DIR/04_binning/dastool_DASTool_bins/" -x fa --output-dir "$OUT_DIR/05_evaluation/"
 
 # ------------------------------------------------------------------------------
@@ -100,10 +101,10 @@ for mag in "$OUT_DIR/04_binning/dastool_DASTool_bins/"*.fa; do
     mag_name=$(basename "$mag" .fa)
     
     # Kraken2
-    kraken2 --db "$KRAKEN2_DB" --threads "$THREADS" --use-names --report "$OUT_DIR"/06_annotation/kraken2_report_${mag_name}.txt "$mag" > "$OUT_DIR"/06_annotation/kraken2_${mag_name}.kraken
+    kraken2 --db "$KRAKEN2_DB" --threads "$THREADS" --use-names --report "$OUT_DIR/06_annotation/kraken2_report_${mag_name}.txt" "$mag" > "$OUT_DIR/06_annotation/kraken2_${mag_name}.kraken"
     
     # Bakta (Omitiendo sORFs)
-    bakta --db "$BAKTA_DB" --threads "$THREADS" --skip-sorf --output "$OUT_DIR"/06_annotation/bakta_${mag_name} --prefix ${mag_name} --force "$mag"
+    bakta --db "$BAKTA_DB" --threads "$THREADS" --skip-sorf --output "$OUT_DIR/06_annotation/bakta_${mag_name}" --prefix "$mag_name" --force "$mag"
 done
 
 echo "[COMPLETADO] El pipeline metagenómico ha finalizado exitosamente."
