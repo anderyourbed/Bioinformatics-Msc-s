@@ -3,3 +3,6 @@
 !environments/*.yml
 !containers/
 !containers/Dockerfile
+!locks/
+!locks/linux-64/
+!locks/linux-64/*.txt
