@@ -1,0 +1,48 @@
+name: Public ONT read smoke
+on:
+  push:
+    branches: [portfolio-v2]
+permissions:
+  contents: read
+jobs:
+  reads:
+    if: contains(github.event.head_commit.message, '[public-read-smoke]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve and verify public metadata
+        run: |
+          curl -fsSL --retry 3 --get https://www.ebi.ac.uk/ena/portal/api/filereport --data-urlencode accession=ERR5363646 --data-urlencode result=read_run --data-urlencode fields=run_accession,instrument_platform,library_strategy,library_source,library_layout,fastq_ftp,fastq_md5,fastq_bytes --data-urlencode format=tsv > metadata.tsv
+          python3 - <<'PY'
+          import csv
+          with open('metadata.tsv') as f:
+              rows=list(csv.DictReader(f, delimiter='\t'))
+          assert len(rows)==1, 'Expected one run'
+          r=rows[0]
+          assert r['instrument_platform']=='OXFORD_NANOPORE'
+          assert r['library_strategy']=='WGS' and r['library_source']=='METAGENOMIC' and r['library_layout']=='SINGLE'
+          url=r['fastq_ftp']
+          assert url.startswith('ftp.sra.ebi.ac.uk/') and ';' not in url
+          assert 0 < int(r['fastq_bytes']) <= 500_000_000, 'Archive exceeds smoke-test budget'
+          with open('download.txt','w') as f: f.write('https://'+url+'\n')
+          with open('expected.md5','w') as f: f.write(r['fastq_md5']+'  reads.fastq.gz\n')
+          PY
+      - name: Download and verify archive
+        run: |
+          curl -fsSL --retry 2 --max-time 300 --max-filesize 500000000 "$(cat download.txt)" -o reads.fastq.gz
+          md5sum -c expected.md5
+      - name: Filter real reads
+        run: |
+          docker build --build-arg ENV_NAME=ont_prueba1 -f containers/Dockerfile -t public-smoke .
+          docker run --rm -v "$PWD:/data" public-smoke filtlong --min_length 1000 --min_mean_q 9 /data/reads.fastq.gz > filtered.fastq
+          test -s filtered.fastq
+          docker run --rm -v "$PWD:/data" public-smoke NanoStat --fastq /data/filtered.fastq > filtered-stats.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-read-evidence
+          path: |
+            metadata.tsv
+            expected.md5
+            filtered-stats.txt
