@@ -1,0 +1,44 @@
+name: Locked container rebuild
+on:
+  push:
+    branches: [portfolio-v2]
+permissions:
+  contents: read
+jobs:
+  rebuild:
+    if: contains(github.event.head_commit.message, '[locked-rebuild]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - env: ont_prueba1
+            tools: filtlong flye minimap2 samtools metabat2 DAS_Tool NanoStat
+          - env: ont_prueba2
+            tools: raven racon minimap2 concoct chopper NanoStat
+          - env: juez_checkm2
+            tools: checkm2
+          - env: gtdbtk_env
+            tools: gtdbtk
+          - env: anotacion_env
+            tools: kraken2 bakta
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --build-arg ENV_NAME=${{ matrix.env }} --build-arg USE_LOCK=1 -f containers/Dockerfile -t locked:local .
+      - run: docker run --rm locked:local bash -ec 'for tool in "$@"; do command -v "$tool"; done' -- ${{ matrix.tools }}
+      - name: Compare resolved package URLs
+        run: |
+          docker run --rm locked:local conda list -n ${{ matrix.env }} --explicit > actual.txt
+          grep '^https://' actual.txt | sort > actual.sorted
+          grep '^https://' locks/linux-64/${{ matrix.env }}.txt | sort > expected.sorted
+          diff -u expected.sorted actual.sorted
+          sha256sum locks/linux-64/${{ matrix.env }}.txt > lock.sha256
+          docker image inspect locked:local > image.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rebuilt-${{ matrix.env }}
+          path: |
+            actual.txt
+            lock.sha256
+            image.json
