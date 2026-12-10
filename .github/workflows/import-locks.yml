@@ -1,0 +1,46 @@
+name: Import environment locks
+on:
+  push:
+    branches: [portfolio-v2]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    if: github.ref == 'refs/heads/portfolio-v2' && contains(github.event.head_commit.message, '[import-locks]')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: portfolio-v2
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: lock-*
+          run-id: 48331132566
+          github-token: ${{ github.token }}
+          path: imported
+      - uses: actions/download-artifact@v4
+        with:
+          name: container-package-specification
+          run-id: 48317150247
+          github-token: ${{ github.token }}
+          path: imported/lock-ont_prueba1
+      - name: Validate and stage explicit Linux locks
+        run: |
+          set -euo pipefail
+          mkdir -p locks/linux-64
+          for env in ont_prueba1 ont_prueba2 juez_checkm2 gtdbtk_env anotacion_env; do
+            src="imported/lock-$env/packages.txt"
+            if [[ "$env" == ont_prueba1 ]]; then src=imported/lock-ont_prueba1/container-packages.txt; fi
+            grep -qx '@EXPLICIT' "$src"
+            grep -q '^https://' "$src"
+            if grep -E '^https?://' "$src" | grep -Ev '^https://conda.anaconda.org/(conda-forge|bioconda)/(linux-64|noarch)/'; then
+              echo "Unexpected package source" >&2; exit 1
+            fi
+            cp "$src" "locks/linux-64/$env.txt"
+          done
+          git add locks/linux-64
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git diff --cached --quiet || git commit -m 'Import explicit Linux package locks from successful Docker builds'
+          git push origin HEAD:refs/heads/portfolio-v2
